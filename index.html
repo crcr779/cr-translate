@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8" />
+    <title>语音翻译：英语/日语 → 中文</title>
+</head>
+<body>
+    <h2>语音翻译网站</h2>
+
+    <button id="start">开始语音输入</button>
+    <p id="text"></p>
+
+    <h3>翻译结果：</h3>
+    <p id="result"></p>
+
+<script>
+const startBtn = document.getElementById("start");
+const textDisplay = document.getElementById("text");
+const resultDisplay = document.getElementById("result");
+
+const rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+rec.lang = "ja-JP";
+rec.interimResults = false;
+
+startBtn.onclick = () => {
+    rec.start();
+};
+
+rec.onresult = async (e) => {
+    const text = e.results[0][0].transcript;
+    textDisplay.textContent = "识别到：" + text;
+
+    const res = await fetch("/api/translate", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ text })
+    });
+
+    const data = await res.json();
+    resultDisplay.textContent = data.translation;
+};
+</script>
+</body>
+</html>
